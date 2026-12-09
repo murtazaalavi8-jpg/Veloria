@@ -1,6 +1,8 @@
 export type PageRoute = 'home' | 'about' | 'services' | 'contact';
 
-export type ServiceCategory = 'all' | 'web' | 'branding' | 'marketing' | 'consulting';
+export type ServiceCategory = 'all' | 'jewelry' | 'accessories' | 'gifts' | 'styling';
+
+export type CurrencyCode = 'AFN' | 'USD';
 
 export interface ServiceItem {
   id: string;
@@ -12,10 +14,18 @@ export interface ServiceItem {
   fullDescription: string;
   deliverables: string[];
   timeline: string;
-  startingBudget: string;
+  priceAfn: number;
+  priceUsd: number;
+  isFree?: boolean;
+  availability: string;
   imageSrc?: string;
   imageAlt?: string;
-  visualType?: 'mobile' | 'cloud';
+  visualType?: 'jewelry' | 'silk' | 'giftbox' | 'styling';
+}
+
+export interface CartItem {
+  service: ServiceItem;
+  quantity: number;
 }
 
 export interface CaseStudy {

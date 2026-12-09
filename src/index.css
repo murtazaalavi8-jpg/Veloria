@@ -2,21 +2,25 @@
 
 @layer base {
   html {
-    font-family: 'Vazirmatn', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
     direction: rtl;
     text-align: right;
-    background-color: #FAF9F6;
-    color: #0F172A;
+    background-color: #FBF8F6;
+    color: #1F1918;
     font-feature-settings: "ss01";
   }
 
   h1, h2, h3, h4 {
     text-wrap: balance;
   }
+}
+
+.font-veloria {
+  font-family: 'Cormorant Garamond', Georgia, serif;
 }
 
 .tabular-nums {

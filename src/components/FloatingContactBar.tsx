@@ -3,7 +3,7 @@ import {COMPANY_INFO} from '../data/businessData';
 
 export function FloatingContactBar() {
   const whatsappUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
-    'سلام، برای مشاوره و ثبت سفارش خدمات با گروه رسا تماس می‌گیرم.'
+    'سلام، از سایت ولوریا (کابل) برای مشوره خرید و ثبت سفارش پیام می‌دهم.'
   )}`;
 
   return (
@@ -12,11 +12,11 @@ export function FloatingContactBar() {
       aria-label="راه‌های ارتباط سریع"
     >
       <a
-        href={COMPANY_INFO.phoneHref}
+        href={COMPANY_INFO.mobileHref}
         title="تماس مستقیم تلفنی"
-        className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-900 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700"
+        className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-[#E8DCD8] bg-white px-3.5 text-xs font-semibold text-[#1F1918] shadow-sm transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#F5ECEA] focus-visible:outline-2 focus-visible:outline-[#854844]"
       >
-        <Phone className="h-4 w-4 shrink-0 text-blue-800" aria-hidden="true" />
+        <Phone className="h-4 w-4 shrink-0 text-[#854844]" aria-hidden="true" />
         <span className="hidden sm:inline">تماس مستقیم</span>
       </a>
       <a

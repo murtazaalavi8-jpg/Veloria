@@ -1,22 +1,29 @@
-import {Menu, X} from 'lucide-react';
+import {Menu, ShoppingBag, X} from 'lucide-react';
 import {useState} from 'react';
 import {COMPANY_INFO} from '../data/businessData';
 import {PageRoute} from '../types/business';
 
 interface HeaderProps {
   currentPage: PageRoute;
+  cartCount: number;
+  onOpenCart: () => void;
   onNavigate: (page: PageRoute, sectionId?: string) => void;
 }
 
 const NAV_ITEMS: {label: string; page: PageRoute; sectionId?: string}[] = [
   {label: 'صفحه اصلی', page: 'home'},
   {label: 'درباره ما', page: 'about'},
-  {label: 'خدمات', page: 'services'},
+  {label: 'محصولات و خدمات', page: 'services'},
   {label: 'نظرات مشتریان', page: 'home', sectionId: 'testimonials'},
   {label: 'تماس با ما', page: 'contact'},
 ];
 
-export function Header({currentPage, onNavigate}: HeaderProps) {
+export function Header({
+  currentPage,
+  cartCount,
+  onOpenCart,
+  onNavigate,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLinkClick = (page: PageRoute, sectionId?: string) => {
@@ -25,7 +32,7 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#FAF9F6]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#E8DCD8] bg-[#FBF8F6]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
         {/* Zone 1: Single-line brand wordmark */}
         <a
@@ -34,7 +41,7 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
             e.preventDefault();
             handleLinkClick('home');
           }}
-          className="shrink-0 whitespace-nowrap text-xl font-extrabold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+          className="font-veloria shrink-0 whitespace-nowrap text-2xl font-bold tracking-[0.18em] text-[#1F1918] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854844]"
         >
           {COMPANY_INFO.brandName}
         </a>
@@ -45,8 +52,7 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
           className="hidden items-center gap-7 md:flex"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive =
-              !item.sectionId && currentPage === item.page;
+            const isActive = !item.sectionId && currentPage === item.page;
             return (
               <a
                 key={item.label}
@@ -55,10 +61,10 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
                   e.preventDefault();
                   handleLinkClick(item.page, item.sectionId);
                 }}
-                className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 ${
+                className={`shrink-0 whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854844] ${
                   isActive
-                    ? 'border-blue-800 text-slate-900'
-                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    ? 'border-[#854844] text-[#1F1918]'
+                    : 'border-transparent text-[#6B5E5B] hover:border-[#D5C3BF] hover:text-[#1F1918]'
                 }`}
               >
                 {item.label}
@@ -67,14 +73,20 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu button */}
+        {/* Zone 3: 1 primary action (Shopping Bag) + mobile menu button */}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
-            onClick={() => handleLinkClick('contact', 'consultation-form')}
-            className="hidden shrink-0 whitespace-nowrap rounded-lg bg-blue-800 px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:inline-flex"
+            onClick={onOpenCart}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#854844] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#6E3936] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#854844]"
           >
-            درخواست مشاوره
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            <span>سبد خرید</span>
+            {cartCount > 0 && (
+              <span className="tabular-nums text-xs font-bold text-[#F5E4E1]">
+                ({cartCount})
+              </span>
+            )}
           </button>
 
           <button
@@ -82,7 +94,7 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'بستن منو' : 'باز کردن منو'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E8DCD8] bg-white text-[#1F1918] transition-colors hover:bg-[#F5ECEA] focus-visible:outline-2 focus-visible:outline-[#854844] md:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -91,7 +103,7 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
 
       {/* Responsive Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-[#E8DCD8] bg-white px-4 py-4 md:hidden">
           <nav aria-label="منوی موبایل" className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = !item.sectionId && currentPage === item.page;
@@ -105,21 +117,14 @@ export function Header({currentPage, onNavigate}: HeaderProps) {
                   }}
                   className={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-slate-100 text-blue-900'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#F5ECEA] text-[#854844]'
+                      : 'text-[#1F1918] hover:bg-[#FBF8F6]'
                   }`}
                 >
                   {item.label}
                 </a>
               );
             })}
-            <button
-              type="button"
-              onClick={() => handleLinkClick('contact', 'consultation-form')}
-              className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-900"
-            >
-              درخواست مشاوره و سفارش آنلاین
-            </button>
           </nav>
         </div>
       )}

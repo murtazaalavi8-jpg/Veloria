@@ -5,21 +5,23 @@ import {ConsultationRequest} from '../types/business';
 
 interface ConsultationFormProps {
   preselectedServiceId?: string;
+  prefilledNote?: string;
   compactTitle?: string;
 }
 
-const STORAGE_KEY = 'rasa_consultation_requests_v1';
+const STORAGE_KEY = 'veloria_kabul_requests_v1';
 
 const BUDGET_OPTIONS = [
-  'تا ۴۰ میلیون تومان',
-  '۴۰ تا ۸۰ میلیون تومان',
-  '۸۰ تا ۱۵۰ میلیون تومان',
-  'بالای ۱۵۰ میلیون تومان / پروژه سازمانی',
-  'نیاز به برآورد و مشاوره دارم',
+  'تا ۳,۰۰۰ افغانی (حدود ۴۰ دالر)',
+  '۳,۰۰۰ تا ۷,۰۰۰ افغانی (۴۰ تا ۱۰۰ دالر)',
+  '۷,۰۰۰ تا ۱۵,۰۰۰ افغانی (۱۰۰ تا ۲۱۰ دالر)',
+  'سفارش تحفه‌های محافل و شرکتی (به افغانی یا دالر)',
+  'نیاز به مشوره انتخاب دارم',
 ];
 
 export function ConsultationForm({
   preselectedServiceId,
+  prefilledNote,
   compactTitle,
 }: ConsultationFormProps) {
   const [fullName, setFullName] = useState('');
@@ -29,7 +31,7 @@ export function ConsultationForm({
     preselectedServiceId || SERVICES[0].id
   );
   const [budgetRange, setBudgetRange] = useState(BUDGET_OPTIONS[4]);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(prefilledNote || '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedRequest, setSubmittedRequest] =
     useState<ConsultationRequest | null>(null);
@@ -44,6 +46,12 @@ export function ConsultationForm({
   }, [preselectedServiceId]);
 
   useEffect(() => {
+    if (prefilledNote) {
+      setMessage(prefilledNote);
+    }
+  }, [prefilledNote]);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -53,25 +61,25 @@ export function ConsultationForm({
         }
       }
     } catch {
-      // Ignore storage read issues
+      // Ignore storage read errors
     }
   }, []);
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
     if (fullName.trim().length < 3) {
-      nextErrors.fullName = 'لطفاً نام و نام خانوادگی خود را وارد کنید.';
+      nextErrors.fullName = 'لطفاً نام و تخلص خود را وارد کنید.';
     }
     const cleanPhone = phone.replace(/[\s\-()]/g, '');
     if (!/^[+\d۰-۹]{8,15}$/.test(cleanPhone)) {
-      nextErrors.phone = 'لطفاً یک شماره تماس معتبر وارد کنید.';
+      nextErrors.phone = 'لطفاً یک شماره تماس معتبر (مثلاً ۰۷۰...) وارد کنید.';
     }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = 'فرمت ایمیل واردشده صحیح نیست.';
+      nextErrors.email = 'فرمت ایمیل واردشده درست نیست.';
     }
-    if (message.trim().length < 10) {
+    if (message.trim().length < 8) {
       nextErrors.message =
-        'لطفاً توضیح کوتاهی درباره نیاز یا سفارش خود بنویسید (حداقل ۱۰ کاراکتر).';
+        'لطفاً جزئیات سفارش، آدرس در کابل/ولایات یا پیام خود را بنویسید.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -85,7 +93,7 @@ export function ConsultationForm({
       SERVICES.find((s) => s.id === serviceId) || SERVICES[0];
 
     const newReq: ConsultationRequest = {
-      id: `REQ-${Date.now().toString().slice(-6)}`,
+      id: `VLR-${Date.now().toString().slice(-6)}`,
       fullName: fullName.trim(),
       phone: phone.trim(),
       email: email.trim() || 'ثبت نشده',
@@ -93,7 +101,7 @@ export function ConsultationForm({
       serviceTitle: selectedService.title,
       budgetRange,
       message: message.trim(),
-      createdAt: new Date().toLocaleDateString('fa-IR'),
+      createdAt: new Date().toLocaleDateString('fa-AF'),
     };
 
     const updated = [newReq, ...recentRequests].slice(0, 3);
@@ -101,7 +109,7 @@ export function ConsultationForm({
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore storage write issues
+      // Ignore storage write errors
     }
 
     setSubmittedRequest(newReq);
@@ -113,7 +121,7 @@ export function ConsultationForm({
   };
 
   const buildWhatsappHref = (req: ConsultationRequest) => {
-    const text = `سلام، درخواست مشاوره و سفارش جدید از سایت گروه رسا:\nکد پیگیری: ${req.id}\nنام: ${req.fullName}\nشماره تماس: ${req.phone}\nخدمت درخواستی: ${req.serviceTitle}\nبودجه: ${req.budgetRange}\nتوضیحات: ${req.message}`;
+    const text = `سلام، سفارش/درخواست جدید از سایت ولوریا (کابل):\nکد پیگیری: ${req.id}\nنام: ${req.fullName}\nشماره تماس: ${req.phone}\nانتخاب: ${req.serviceTitle}\nبودجه: ${req.budgetRange}\nجزئیات: ${req.message}`;
     return `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
       text
     )}`;
@@ -122,15 +130,15 @@ export function ConsultationForm({
   return (
     <div
       id="consultation-form"
-      className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+      className="rounded-2xl border border-[#E8DCD8] bg-white p-6 sm:p-8"
     >
-      <div className="border-b border-slate-100 pb-5">
-        <h3 className="text-xl font-bold text-slate-900">
-          {compactTitle || 'ثبت سفارش آنلاین و درخواست مشاوره رایگان'}
+      <div className="border-b border-[#F2E9E6] pb-5">
+        <h3 className="text-xl font-bold text-[#1F1918]">
+          {compactTitle || 'ثبت سفارش آنلاین و درخواست مشوره رایگان'}
         </h3>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          مشخصات پروژه یا درخواست خود را ثبت کنید تا کارشناسان تخصصی رسا در کمتر
-          از ۲ ساعت کاری با شما تماس بگیرند.
+        <p className="mt-2 text-sm leading-6 text-[#6B5E5B]">
+          مشخصات سفارش، متن کارت تحفه یا آدرس تحویل در کابل و ولایات را ثبت
+          کنید تا همکاران ولوریا در کمترین وقت با شما تماس بگیرند.
         </p>
       </div>
 
@@ -144,14 +152,14 @@ export function ConsultationForm({
               />
               <div>
                 <h4 className="text-base font-bold text-emerald-950">
-                  درخواست شما با موفقیت ثبت شد
+                  سفارش / درخواست شما با موفقیت ثبت گردید
                 </h4>
                 <p className="mt-1 text-sm leading-6 text-emerald-900">
                   کد پیگیری شما:{' '}
                   <span className="font-bold tabular-nums" dir="ltr">
                     {submittedRequest.id}
                   </span>{' '}
-                  · خدمت انتخاب‌شده: {submittedRequest.serviceTitle}
+                  · مورد انتخابی: {submittedRequest.serviceTitle}
                 </p>
               </div>
             </div>
@@ -170,9 +178,9 @@ export function ConsultationForm({
             <button
               type="button"
               onClick={() => setSubmittedRequest(null)}
-              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border border-[#E8DCD8] bg-white px-4 py-2.5 text-sm font-medium text-[#1F1918] transition-colors hover:bg-[#F5ECEA]"
             >
-              ثبت درخواست جدید
+              ثبت سفارش یا پیام جدید
             </button>
           </div>
         </div>
@@ -182,17 +190,17 @@ export function ConsultationForm({
             <div>
               <label
                 htmlFor="consult-name"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
               >
-                نام و نام خانوادگی <span className="text-rose-600">*</span>
+                نام و تخلص <span className="text-rose-600">*</span>
               </label>
               <input
                 id="consult-name"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="مثال: علی محمدی"
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none"
+                placeholder="مثال: مریم عظیمی"
+                className="min-h-[44px] w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-sm text-[#1F1918] placeholder:text-[#A39390] focus:border-[#854844] focus:bg-white focus:outline-none"
               />
               {errors.fullName && (
                 <p className="mt-1.5 text-xs font-medium text-rose-600">
@@ -204,7 +212,7 @@ export function ConsultationForm({
             <div>
               <label
                 htmlFor="consult-phone"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
               >
                 شماره تماس / واتساپ <span className="text-rose-600">*</span>
               </label>
@@ -214,8 +222,8 @@ export function ConsultationForm({
                 dir="ltr"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+971 50 000 0000"
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-left text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none"
+                placeholder="+93 70 000 0000"
+                className="min-h-[44px] w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-left text-sm tabular-nums text-[#1F1918] placeholder:text-[#A39390] focus:border-[#854844] focus:bg-white focus:outline-none"
               />
               {errors.phone && (
                 <p className="mt-1.5 text-xs font-medium text-rose-600">
@@ -229,7 +237,7 @@ export function ConsultationForm({
             <div>
               <label
                 htmlFor="consult-email"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
               >
                 ایمیل (اختیاری)
               </label>
@@ -239,8 +247,8 @@ export function ConsultationForm({
                 dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-left text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none"
+                placeholder="name@example.com"
+                className="min-h-[44px] w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-left text-sm text-[#1F1918] placeholder:text-[#A39390] focus:border-[#854844] focus:bg-white focus:outline-none"
               />
               {errors.email && (
                 <p className="mt-1.5 text-xs font-medium text-rose-600">
@@ -252,15 +260,15 @@ export function ConsultationForm({
             <div>
               <label
                 htmlFor="consult-budget"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
               >
-                بودجه یا اولویت برآورد
+                محدوده بودجه (افغانی / دالر)
               </label>
               <select
                 id="consult-budget"
                 value={budgetRange}
                 onChange={(e) => setBudgetRange(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-700 focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-sm text-[#1F1918] focus:border-[#854844] focus:bg-white focus:outline-none"
               >
                 {BUDGET_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -274,15 +282,15 @@ export function ConsultationForm({
           <div>
             <label
               htmlFor="consult-service"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
             >
-              خدمت مورد نظر
+              کلکسیون یا خدمت مورد نظر
             </label>
             <select
               id="consult-service"
               value={serviceId}
               onChange={(e) => setServiceId(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-700 focus:bg-white focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-sm text-[#1F1918] focus:border-[#854844] focus:bg-white focus:outline-none"
             >
               {SERVICES.map((srv) => (
                 <option key={srv.id} value={srv.id}>
@@ -295,17 +303,18 @@ export function ConsultationForm({
           <div>
             <label
               htmlFor="consult-message"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-semibold text-[#4A3F3D]"
             >
-              شرح نیاز کسب‌وکار یا جزئیات سفارش <span className="text-rose-600">*</span>
+              جزئیات سفارش، متن کارت تبریک یا آدرس در کابل{' '}
+              <span className="text-rose-600">*</span>
             </label>
             <textarea
               id="consult-message"
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="لطفاً درباره زمینه فعالیت، اهداف سایت یا پروژه و زمان‌بندی مدنظر خود بنویسید..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white focus:outline-none"
+              placeholder="لطفاً اقلام انتخابی، رنگ دلخواه (رزگلد/طلایی)، متن کارت تبریک و آدرس تحویل در کابل یا ولایت خود را بنویسید..."
+              className="w-full rounded-lg border border-[#E8DCD8] bg-[#FBF8F6] px-3.5 py-2.5 text-sm leading-6 text-[#1F1918] placeholder:text-[#A39390] focus:border-[#854844] focus:bg-white focus:outline-none"
             />
             {errors.message && (
               <p className="mt-1.5 text-xs font-medium text-rose-600">
@@ -317,38 +326,38 @@ export function ConsultationForm({
           <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
             <button
               type="submit"
-              className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-lg bg-blue-800 px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-lg bg-[#854844] px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#6E3936] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#854844]"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
-              <span>ارسال درخواست مشاوره و ثبت سفارش</span>
+              <span>ثبت سفارش و درخواست مشوره</span>
             </button>
 
-            <span className="text-xs text-slate-500">
-              پاسخگویی کارشناسی در کمتر از ۲ ساعت کاری
+            <span className="text-xs text-[#6B5E5B]">
+              پرداخت نقدی هنگام تحویل به افغانی یا دالر در کابل
             </span>
           </div>
         </form>
       )}
 
       {recentRequests.length > 0 && (
-        <div className="mt-7 border-t border-slate-100 pt-5">
-          <div className="text-xs font-semibold text-slate-500">
-            آخرین درخواست‌های ثبت‌شده در این مرورگر
+        <div className="mt-7 border-t border-[#F2E9E6] pt-5">
+          <div className="text-xs font-semibold text-[#6B5E5B]">
+            آخرین سفارش‌ها و درخواست‌های ثبت‌شده شما
           </div>
-          <div className="mt-3 divide-y divide-slate-100">
+          <div className="mt-3 divide-y divide-[#F2E9E6]">
             {recentRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs text-slate-700"
+                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs text-[#4A3F3D]"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-bold tabular-nums text-slate-900" dir="ltr">
+                  <span className="font-bold tabular-nums text-[#1F1918]" dir="ltr">
                     {req.id}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{req.serviceTitle}</span>
                 </div>
-                <span className="tabular-nums text-slate-500">{req.createdAt}</span>
+                <span className="tabular-nums text-[#8A7A76]">{req.createdAt}</span>
               </div>
             ))}
           </div>
