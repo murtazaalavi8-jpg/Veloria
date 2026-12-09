@@ -1,0 +1,6 @@
+{
+  "name": "گروه رسا | مشاوره کسب‌وکار، طراحی وب و برندینگ",
+  "description": "وب‌سایت رسمی گروه مهندسی و مشاوره رسا؛ طراحی وب‌سایت اختصاصی، سئو، برندینگ و مشاوره توسعه کسب‌وکار با امکان ثبت سفارش آنلاین و مشاوره مستقیم.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
