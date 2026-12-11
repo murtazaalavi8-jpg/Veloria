@@ -8,27 +8,30 @@ import {
   COMPANY_INFO,
   formatDualPrice,
   IMPACT_METRICS,
-  SERVICES,
   TESTIMONIALS,
 } from '../data/businessData';
 import {CurrencyCode, PageRoute, ServiceItem} from '../types/business';
 
 interface HomePageProps {
+  products: ServiceItem[];
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
   onNavigate: (page: PageRoute, sectionId?: string) => void;
   onSelectServiceForOrder: (serviceId: string) => void;
   onAddToCart: (service: ServiceItem) => void;
+  onOrderSuccess: (trackingCode: string) => void;
 }
 
 export function HomePage({
+  products,
   currency,
   onCurrencyChange,
   onNavigate,
   onSelectServiceForOrder,
   onAddToCart,
+  onOrderSuccess,
 }: HomePageProps) {
-  const featuredServices = SERVICES.slice(0, 4);
+  const featuredServices = products.slice(0, 4);
   const whatsappUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
     'سلام، از سایت ولوریا (کابل) برای مشوره انتخاب اکسسوری و ثبت سفارش پیام می‌دهم.'
   )}`;
@@ -207,11 +210,16 @@ export function HomePage({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
+                          disabled={service.inStock === false}
                           onClick={() => onAddToCart(service)}
-                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#854844] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#6E3936]"
+                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#854844] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#6E3936] disabled:cursor-not-allowed disabled:bg-[#B8A5A1]"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>افزودن به سبد</span>
+                          <span>
+                            {service.inStock === false
+                              ? 'ناموجود موقت'
+                              : 'افزودن به سبد'}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -392,7 +400,11 @@ export function HomePage({
             </div>
 
             <div className="lg:col-span-7">
-              <ConsultationForm />
+              <ConsultationForm
+                products={products}
+                currency={currency}
+                onOrderSuccess={onOrderSuccess}
+              />
             </div>
           </div>
         </div>

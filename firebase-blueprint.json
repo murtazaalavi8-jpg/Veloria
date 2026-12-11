@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product or service item offered by VELORIA Accessories & More in Kabul.",
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string",
+          "description": "Display index badge such as 01, 02.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "title": {
+          "type": "string",
+          "description": "Dari product or service title.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Catalog category key.",
+          "enum": ["jewelry", "accessories", "gifts", "styling"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Dari category label.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Concise summary shown on cards.",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "fullDescription": {
+          "type": "string",
+          "description": "Full editorial description shown on catalog page.",
+          "minLength": 2,
+          "maxLength": 2000
+        },
+        "deliverables": {
+          "type": "array",
+          "description": "Included items or service highlights (bounded up to 10 strings)."
+        },
+        "timeline": {
+          "type": "string",
+          "description": "Preparation or delivery timeframe.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "priceAfn": {
+          "type": "number",
+          "description": "Unit price in Afghan Afghani (AFN)."
+        },
+        "priceUsd": {
+          "type": "number",
+          "description": "Unit price in US Dollars (USD)."
+        },
+        "isFree": {
+          "type": "boolean",
+          "description": "Whether the service or consultation is free of charge."
+        },
+        "availability": {
+          "type": "string",
+          "description": "Availability badge text in Dari.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "imageSrc": {
+          "type": "string",
+          "description": "Optional image URL or compressed JPEG data URI.",
+          "maxLength": 350000
+        },
+        "imageAlt": {
+          "type": "string",
+          "description": "Optional accessible image alt text.",
+          "maxLength": 240
+        },
+        "visualType": {
+          "type": "string",
+          "description": "Fallback studio visual motif.",
+          "enum": ["jewelry", "silk", "giftbox", "styling"]
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is active and available for order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "number",
+        "title",
+        "category",
+        "categoryLabel",
+        "shortDescription",
+        "fullDescription",
+        "deliverables",
+        "timeline",
+        "priceAfn",
+        "priceUsd",
+        "isFree",
+        "availability",
+        "inStock",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full customer order and consultation record containing PII, readable only by store admins.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "trackingCode": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered line items (bounded 1 to 25 items)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["AFN", "USD"]
+        },
+        "totalAfn": {
+          "type": "number"
+        },
+        "totalUsd": {
+          "type": "number"
+        },
+        "budgetRange": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "preparing", "ready", "delivered", "cancelled"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "trackingCode",
+        "customerName",
+        "phone",
+        "address",
+        "items",
+        "currency",
+        "totalAfn",
+        "totalUsd",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderStatus": {
+      "title": "OrderStatus",
+      "description": "Public non-PII live order tracking projection keyed by trackingCode.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "trackingCode": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "preparing", "ready", "delivered", "cancelled"]
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "itemSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["AFN", "USD"]
+        },
+        "totalAfn": {
+          "type": "number"
+        },
+        "totalUsd": {
+          "type": "number"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "trackingCode",
+        "status",
+        "itemCount",
+        "itemSummary",
+        "currency",
+        "totalAfn",
+        "totalUsd",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Store administrator authorization record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Storefront catalog products and services managed by VELORIA admins."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Customer orders and gift requests containing PII, strictly restricted to admins on read/update/delete."
+    },
+    "/order_status/{trackingCode}": {
+      "schema": {
+        "$ref": "#/entities/OrderStatus"
+      },
+      "description": "Non-PII live order status projections accessed strictly via single-document get by tracking code."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized VELORIA store administrators."
+    }
+  }
+}

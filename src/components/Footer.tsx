@@ -1,4 +1,4 @@
-import {Mail, MapPin, MessageCircle, Phone} from 'lucide-react';
+import {Lock, Mail, MapPin, MessageCircle, Phone} from 'lucide-react';
 import {COMPANY_INFO} from '../data/businessData';
 import {PageRoute} from '../types/business';
 
@@ -87,6 +87,18 @@ export function Footer({onNavigate}: FooterProps) {
               </li>
               <li>
                 <a
+                  href="#track"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('track');
+                  }}
+                  className="text-[#6B5E5B] transition-colors hover:text-[#854844]"
+                >
+                  پیگیری وضعیت سفارش
+                </a>
+              </li>
+              <li>
+                <a
                   href="#testimonials"
                   onClick={(e) => {
                     e.preventDefault();
@@ -140,6 +152,20 @@ export function Footer({onNavigate}: FooterProps) {
                 <span className="leading-6">{COMPANY_INFO.address}</span>
               </li>
             </ul>
+
+            <div className="mt-5 border-t border-[#F2E9E6] pt-4">
+              <a
+                href="#admin"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('admin');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#854844] hover:underline"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>پنل مدیریت فروشگاه (درج جنس و تایید سفارش)</span>
+              </a>
+            </div>
           </div>
         </div>
 

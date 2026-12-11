@@ -2,15 +2,26 @@ import {Clock, Mail, MapPin, MessageCircle, Phone} from 'lucide-react';
 import {ConsultationForm} from '../components/ConsultationForm';
 import {OfficeMap} from '../components/OfficeMap';
 import {COMPANY_INFO} from '../data/businessData';
+import {CartItem, CurrencyCode, ServiceItem} from '../types/business';
 
 interface ContactPageProps {
+  products: ServiceItem[];
+  cartItems: CartItem[];
+  currency: CurrencyCode;
   preselectedServiceId?: string;
   prefilledNote?: string;
+  onClearCart: () => void;
+  onOrderSuccess: (trackingCode: string) => void;
 }
 
 export function ContactPage({
+  products,
+  cartItems,
+  currency,
   preselectedServiceId,
   prefilledNote,
+  onClearCart,
+  onOrderSuccess,
 }: ContactPageProps) {
   const whatsappUrl = `https://wa.me/${COMPANY_INFO.whatsappNumber}?text=${encodeURIComponent(
     'سلام، از صفحه تماس با ما فروشگاه ولوریا (کابل) برای مشوره پیام می‌دهم.'
@@ -30,7 +41,7 @@ export function ContactPage({
           <p className="mt-4 text-base leading-8 text-[#5E524F]">
             برای دریافت مشوره انتخاب تحفه و اکسسوری، هماهنگی ارسال فوری در
             کابل یا بازدید حضوری از گالری شهر نو می‌توانید از طریق تلفن، واتساپ
-            یا فرم زیر با ما در ارتباط باشید.
+            یا فرم زیر سفارش خود را ثبت و کد پیگیری دریافت کنید.
           </p>
         </div>
       </section>
@@ -147,8 +158,13 @@ export function ContactPage({
           {/* Form Column */}
           <div className="lg:col-span-7">
             <ConsultationForm
+              products={products}
+              cartItems={cartItems}
+              currency={currency}
               preselectedServiceId={preselectedServiceId}
               prefilledNote={prefilledNote}
+              onClearCart={onClearCart}
+              onOrderSuccess={onOrderSuccess}
             />
           </div>
         </div>

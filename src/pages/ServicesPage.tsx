@@ -2,10 +2,11 @@ import {ArrowLeft, Check, Clock, ShoppingBag} from 'lucide-react';
 import {useState} from 'react';
 import {CurrencySwitcher} from '../components/CurrencySwitcher';
 import {MediaFrame} from '../components/MediaFrame';
-import {formatDualPrice, SERVICES} from '../data/businessData';
+import {formatDualPrice} from '../data/businessData';
 import {CurrencyCode, PageRoute, ServiceCategory, ServiceItem} from '../types/business';
 
 interface ServicesPageProps {
+  products: ServiceItem[];
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
   onSelectServiceForOrder: (serviceId: string) => void;
@@ -22,6 +23,7 @@ const CATEGORIES: {id: ServiceCategory; label: string}[] = [
 ];
 
 export function ServicesPage({
+  products,
   currency,
   onCurrencyChange,
   onSelectServiceForOrder,
@@ -32,8 +34,8 @@ export function ServicesPage({
 
   const filteredServices =
     activeCategory === 'all'
-      ? SERVICES
-      : SERVICES.filter((srv) => srv.category === activeCategory);
+      ? products
+      : products.filter((srv) => srv.category === activeCategory);
 
   return (
     <div>
@@ -165,11 +167,16 @@ export function ServicesPage({
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         type="button"
+                        disabled={service.inStock === false}
                         onClick={() => onAddToCart(service)}
-                        className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg bg-[#854844] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6E3936]"
+                        className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg bg-[#854844] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6E3936] disabled:cursor-not-allowed disabled:bg-[#B8A5A1]"
                       >
                         <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                        <span>افزودن به سبد خرید</span>
+                        <span>
+                          {service.inStock === false
+                            ? 'ناموجود موقت'
+                            : 'افزودن به سبد خرید'}
+                        </span>
                       </button>
                       <button
                         type="button"

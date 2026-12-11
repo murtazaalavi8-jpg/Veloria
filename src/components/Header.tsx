@@ -14,7 +14,7 @@ const NAV_ITEMS: {label: string; page: PageRoute; sectionId?: string}[] = [
   {label: 'صفحه اصلی', page: 'home'},
   {label: 'درباره ما', page: 'about'},
   {label: 'محصولات و خدمات', page: 'services'},
-  {label: 'نظرات مشتریان', page: 'home', sectionId: 'testimonials'},
+  {label: 'پیگیری سفارش', page: 'track'},
   {label: 'تماس با ما', page: 'contact'},
 ];
 
@@ -125,6 +125,20 @@ export function Header({
                 </a>
               );
             })}
+            <a
+              href="#admin"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('admin');
+              }}
+              className={`mt-2 flex min-h-[44px] items-center rounded-lg border border-[#E8DCD8] px-3 text-xs font-semibold ${
+                currentPage === 'admin'
+                  ? 'bg-[#F5ECEA] text-[#854844]'
+                  : 'text-[#5E524F] hover:bg-[#FBF8F6]'
+              }`}
+            >
+              پنل مدیریت فروشگاه (درج جنس و سفارش‌ها)
+            </a>
           </nav>
         </div>
       )}
